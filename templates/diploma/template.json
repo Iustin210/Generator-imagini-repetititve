@@ -1,0 +1,28 @@
+{
+    "name": "Diploma",
+    "image": [
+        "First Place.png",
+        "Second Place.png",
+        "Third Place.png",
+        "Participation.png"
+    ],
+    "data": "students.csv",
+    "elements": [
+        {
+            "type": "text",
+            "column": "NUME",
+            "x": 600,
+            "y": 390,
+            "fontSize": 60,
+            "color": "#000000"
+        },
+        {
+            "type": "text",
+            "column": "NOTA",
+            "x": 700,
+            "y": 750,
+            "fontSize": 50,
+            "color": "#000000"
+        }
+    ]
+}

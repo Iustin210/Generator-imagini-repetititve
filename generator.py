@@ -1,53 +1,50 @@
-from PIL import Image, ImageDraw, ImageFont
-import csv
-import json
+# takes all .py files and uses them to build the program. This is where the main logic is handled
 
-with open("template.json", encoding="utf-8") as file:
-    template = json.load(file) # transforms the JSON data into a Python dictionary
-# after exiting the with block, template will be a dictionary containing the data from the JSON file
-# a file is a collection of data stored on a computer.
-# Reading from a file enables us to create independent objects that are separate from the original file.
-# template now exists as a dictionary in memory, and we can access its contents using standard dictionary operations.
+from template_manager import BASE_DIR, get_templates, load_template
+from data_manager import load_data, validate_data
+from renderer import render_image
 
-with open("students.csv", encoding="utf-8") as file:
-    reader = csv.DictReader(file)
-    rows = list(reader) # a list can be iterated through multiple times, while a DictReader object can only be iterated through once.
-    # DictReader reads the CSV file and lets you access the data as a dictionary where the keys are the column headers
+OUTPUT_DIR = BASE_DIR / "generated"
+
+def main():
+    templates = get_templates()
+
+    if not templates:
+        print(f"Nu exista template-uri disponibile.")
+        return
+    
+    print(f"Alege un template:\n")
+    for index, name in enumerate(templates, start=1):
+        print(f"{index}. {name}")
+
+    alegereTemplate = int(input(f"\nSelecteaza template-ul: "))
+    if alegereTemplate < 1 or alegereTemplate > len(templates):
+        print(f"Optiunea aleasa nu exista.")
+        return
+
+    template_name = templates[alegereTemplate - 1] # we chose to start from 1. when we enumerated the available templates
+    config, image_paths, csv_path = load_template(template_name)
+
+    csvHeaders, csvData = load_data(csv_path)
+    validate_data(csvHeaders, config)
 
     note_part = []
-    for row in rows:
-        for element in template["elements"]:
-            if element["column"] == "NOTA":
-                note_part.append(float(row[element["column"]]))
-    note_part = sorted(set(float(row["NOTA"]) for row in rows), reverse=True) # we sort the grades in descending order and remove duplicates
+    if template_name == "diploma":
+        note_part = sorted(set(float(row["NOTA"]) for row in csvData), reverse=True)
 
-    for row in rows:
-
-        nota = float(row["NOTA"])
-        loc = note_part.index(nota) + 1 # we find the index of the grade in the sorted list and add 1 to get the rank
-        if  loc == 1:
-            img = Image.open("templates/First Place.png")
-        elif loc == 2:
-            img = Image.open("templates/Second Place.png")
-        elif loc == 3:
-            img = Image.open("templates/Third Place.png")
+    for index, row in enumerate(csvData, start=1):
+        output_path = OUTPUT_DIR / f"{template_name}{index}.png"
+        if template_name == "diploma":
+            loc = note_part.index(float(row["NOTA"])) + 1
+            if loc <= 3:
+                image_path = image_paths[loc - 1]
+            else:
+                image_path = image_paths[-1]
         else:
-            img = Image.open("templates/Participation.png")
+            image_path = image_paths[0]
+        render_image(image_path, config, row, output_path)
 
-        draw = ImageDraw.Draw(img)
+    print(f"S-au generat {len(csvData)} imagini de tip {config["name"]}.")
+    print(f"Locatie: {OUTPUT_DIR}\n")
 
-        for element in template["elements"]:
-            if element["type"] == "text":
-                field = element["column"]
-                x = element["x"]
-                y = element["y"]
-                font_size = element["fontSize"]
-
-                draw.text(
-                    (x, y),
-                    row[field],
-                    fill= "black",
-                    font = ImageFont.truetype("Arial.ttf", font_size)
-                )
-        img.show() #save(f"generated/{row['NUME']}.png")
-        
+main()

@@ -1,0 +1,47 @@
+{
+    "name": "Participation Badge",
+    "image": "badge.png",
+    "data": "participants.csv",
+    "elements": [
+       {
+        "type": "text",
+        "column": "NUME",
+        "x": 600,
+        "y": 390,
+        "fontSize": 60,
+        "color": "#000000"
+       },
+       {
+        "type": "text",
+        "column": "EVENT",
+        "x": 600,
+        "y": 500,
+        "fontSize": 40,
+        "color": "#000000"
+       },
+       {
+        "type": "text",
+        "column": "FUNCTIE",
+        "x": 600,
+        "y": 600,
+        "fontSize": 40,
+        "color": "#000000"
+       },
+       {
+        "type": "text",
+        "column": "ORGANIZATOR",
+        "x": 600,
+        "y": 700,
+        "fontSize": 40,
+        "color": "#000000"
+       },
+       {
+        "type": "text",
+        "column": "DATA",
+        "x": 600,
+        "y": 800,
+        "fontSize": 40,
+        "color": "#000000"
+       }
+    ]
+}
